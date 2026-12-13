@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"os"
+	"sync"
 )
 
 type TokenStoreInterface interface {
@@ -14,24 +15,34 @@ type TokenStoreInterface interface {
 
 type MemoryTokenStore struct {
 	Token AccessToken
+	mutex sync.RWMutex
 }
 
-func (store MemoryTokenStore) Get() (AccessToken, error) {
+func (store *MemoryTokenStore) Get() (AccessToken, error) {
+	store.mutex.RLock()
+	defer store.mutex.RUnlock()
+
 	return store.Token, nil
 }
 
-func (store MemoryTokenStore) Persist(token AccessToken) error {
+func (store *MemoryTokenStore) Persist(token AccessToken) error {
+	store.mutex.Lock()
+	defer store.mutex.Unlock()
+
 	store.Token = token
 	return nil
 }
 
-func (store MemoryTokenStore) Remove() error {
+func (store *MemoryTokenStore) Remove() error {
+	store.mutex.Lock()
+	defer store.mutex.Unlock()
+
 	store.Token = AccessToken{}
 	return nil
 }
 
-func NewMemoryTokenStore() MemoryTokenStore {
-	return MemoryTokenStore{}
+func NewMemoryTokenStore() *MemoryTokenStore {
+	return &MemoryTokenStore{}
 }
 
 type FileTokenStore struct {
