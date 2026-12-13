@@ -4,20 +4,20 @@
 package generated
 
 import (
-	"encoding/json"
-	"fmt"
+    "encoding/json"
+    "fmt"
 )
 
 type JsonException struct {
-	Payload  any
-	Previous error
+    Payload any
+    Previous error
 }
 
 func (e *JsonException) Error() string {
-	raw, err := json.Marshal(e.Payload)
-	if err != nil {
-		return "could not marshal provided JSON data"
-	}
+    raw, err := json.Marshal(e.Payload)
+    if err != nil {
+        return "could not marshal provided JSON data"
+    }
 
-	return fmt.Sprintf("The server returned an error: %s", raw)
+    return fmt.Sprintf("The server returned an error: %s", raw)
 }

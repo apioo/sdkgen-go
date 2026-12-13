@@ -47,7 +47,7 @@ func TestQuery(t *testing.T) {
 	var parser = sdkgen.NewParser("https://api.acme.com/")
 
 	var test = generated.TestObject{
-		Name: "foo",
+		Name: pointer("foo"),
 	}
 
 	var parameters = make(map[string]interface{})

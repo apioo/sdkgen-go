@@ -4,22 +4,21 @@
 package generated
 
 import (
-	"encoding/json"
-	"fmt"
-
-	"github.com/apioo/sdkgen-go/v2"
+    "encoding/json"
+    "fmt"
+    "github.com/apioo/sdkgen-go/v2"
 )
 
 type MultipartException struct {
-	Payload  *sdkgen.Multipart
-	Previous error
+    Payload *sdkgen.Multipart
+    Previous error
 }
 
 func (e *MultipartException) Error() string {
-	raw, err := json.Marshal(e.Payload)
-	if err != nil {
-		return "could not marshal provided JSON data"
-	}
+    raw, err := json.Marshal(e.Payload)
+    if err != nil {
+        return "could not marshal provided JSON data"
+    }
 
-	return fmt.Sprintf("The server returned an error: %s", raw)
+    return fmt.Sprintf("The server returned an error: %s", raw)
 }

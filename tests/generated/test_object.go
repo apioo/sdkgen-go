@@ -4,6 +4,6 @@
 package generated
 
 type TestObject struct {
-	Id   int    `json:"id"`
-	Name string `json:"name"`
+    Id *int `json:"id,omitempty"`
+    Name *string `json:"name,omitempty"`
 }

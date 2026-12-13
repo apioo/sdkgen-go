@@ -4,16 +4,16 @@
 package generated
 
 type TestRequest struct {
-	Int            int            `json:"int"`
-	Float          float64        `json:"float"`
-	String         string         `json:"string"`
-	Bool           bool           `json:"bool"`
-	DateString     string         `json:"dateString"`
-	DateTimeString string         `json:"dateTimeString"`
-	TimeString     string         `json:"timeString"`
-	ArrayScalar    []string       `json:"arrayScalar"`
-	ArrayObject    []TestObject   `json:"arrayObject"`
-	MapScalar      *TestMapScalar `json:"mapScalar"`
-	MapObject      *TestMapObject `json:"mapObject"`
-	Object         *TestObject    `json:"object"`
+    Int *int `json:"int,omitempty"`
+    Float *float64 `json:"float,omitempty"`
+    String *string `json:"string,omitempty"`
+    Bool *bool `json:"bool,omitempty"`
+    DateString *string `json:"dateString,omitempty"`
+    DateTimeString *string `json:"dateTimeString,omitempty"`
+    TimeString *string `json:"timeString,omitempty"`
+    ArrayScalar []string `json:"arrayScalar,omitempty"`
+    ArrayObject []TestObject `json:"arrayObject,omitempty"`
+    MapScalar *TestMapScalar `json:"mapScalar,omitempty"`
+    MapObject *TestMapObject `json:"mapObject,omitempty"`
+    Object *TestObject `json:"object,omitempty"`
 }

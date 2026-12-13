@@ -19,8 +19,8 @@ func TestClientGetAll(t *testing.T) {
 
 	AssertEquals(t, headers["Authorization"], "Bearer my_token")
 	AssertEquals(t, headers["Accept"], "application/json")
-	AssertEquals(t, headers["User-Agent"], "SDKgen/0.1.0")
-	AssertEquals(t, response.Method, "GET")
+	AssertEquals(t, headers["User-Agent"], "SDKgen")
+	AssertEquals(t, *response.Method, "GET")
 	AssertEquals(t, args["startIndex"], "8")
 	AssertEquals(t, args["count"], "16")
 	AssertEquals(t, args["search"], "foobar")
@@ -36,8 +36,8 @@ func TestClientCreate(t *testing.T) {
 
 	AssertEquals(t, headers["Authorization"], "Bearer my_token")
 	AssertEquals(t, headers["Accept"], "application/json")
-	AssertEquals(t, headers["User-Agent"], "SDKgen/0.1.0")
-	AssertEquals(t, response.Method, "POST")
+	AssertEquals(t, headers["User-Agent"], "SDKgen")
+	AssertEquals(t, *response.Method, "POST")
 	AssertJson(t, response.Json, "{\"int\":1337,\"float\":13.37,\"string\":\"foobar\",\"bool\":true,\"dateString\":\"2024-09-22\",\"dateTimeString\":\"2024-09-22T10:09:00\",\"timeString\":\"10:09:00\",\"arrayScalar\":[\"foo\",\"bar\"],\"arrayObject\":[{\"id\":1,\"name\":\"foo\"},{\"id\":2,\"name\":\"bar\"}],\"mapScalar\":{\"bar\":\"foo\",\"foo\":\"bar\"},\"mapObject\":{\"bar\":{\"id\":2,\"name\":\"bar\"},\"foo\":{\"id\":1,\"name\":\"foo\"}},\"object\":{\"id\":1,\"name\":\"foo\"}}")
 }
 
@@ -51,8 +51,8 @@ func TestClientUpdate(t *testing.T) {
 
 	AssertEquals(t, headers["Authorization"], "Bearer my_token")
 	AssertEquals(t, headers["Accept"], "application/json")
-	AssertEquals(t, headers["User-Agent"], "SDKgen/0.1.0")
-	AssertEquals(t, response.Method, "PUT")
+	AssertEquals(t, headers["User-Agent"], "SDKgen")
+	AssertEquals(t, *response.Method, "PUT")
 	AssertJson(t, response.Json, "{\"int\":1337,\"float\":13.37,\"string\":\"foobar\",\"bool\":true,\"dateString\":\"2024-09-22\",\"dateTimeString\":\"2024-09-22T10:09:00\",\"timeString\":\"10:09:00\",\"arrayScalar\":[\"foo\",\"bar\"],\"arrayObject\":[{\"id\":1,\"name\":\"foo\"},{\"id\":2,\"name\":\"bar\"}],\"mapScalar\":{\"bar\":\"foo\",\"foo\":\"bar\"},\"mapObject\":{\"bar\":{\"id\":2,\"name\":\"bar\"},\"foo\":{\"id\":1,\"name\":\"foo\"}},\"object\":{\"id\":1,\"name\":\"foo\"}}")
 }
 
@@ -66,8 +66,8 @@ func TestClientPatch(t *testing.T) {
 
 	AssertEquals(t, headers["Authorization"], "Bearer my_token")
 	AssertEquals(t, headers["Accept"], "application/json")
-	AssertEquals(t, headers["User-Agent"], "SDKgen/0.1.0")
-	AssertEquals(t, response.Method, "PATCH")
+	AssertEquals(t, headers["User-Agent"], "SDKgen")
+	AssertEquals(t, *response.Method, "PATCH")
 	AssertJson(t, response.Json, "{\"int\":1337,\"float\":13.37,\"string\":\"foobar\",\"bool\":true,\"dateString\":\"2024-09-22\",\"dateTimeString\":\"2024-09-22T10:09:00\",\"timeString\":\"10:09:00\",\"arrayScalar\":[\"foo\",\"bar\"],\"arrayObject\":[{\"id\":1,\"name\":\"foo\"},{\"id\":2,\"name\":\"bar\"}],\"mapScalar\":{\"bar\":\"foo\",\"foo\":\"bar\"},\"mapObject\":{\"bar\":{\"id\":2,\"name\":\"bar\"},\"foo\":{\"id\":1,\"name\":\"foo\"}},\"object\":{\"id\":1,\"name\":\"foo\"}}")
 }
 
@@ -80,8 +80,8 @@ func TestClientDelete(t *testing.T) {
 
 	AssertEquals(t, headers["Authorization"], "Bearer my_token")
 	AssertEquals(t, headers["Accept"], "application/json")
-	AssertEquals(t, headers["User-Agent"], "SDKgen/0.1.0")
-	AssertEquals(t, response.Method, "DELETE")
+	AssertEquals(t, headers["User-Agent"], "SDKgen")
+	AssertEquals(t, *response.Method, "DELETE")
 }
 
 func TestClientBinary(t *testing.T) {
@@ -95,9 +95,9 @@ func TestClientBinary(t *testing.T) {
 
 	AssertEquals(t, headers["Authorization"], "Bearer my_token")
 	AssertEquals(t, headers["Accept"], "application/json")
-	AssertEquals(t, headers["User-Agent"], "SDKgen/0.1.0")
-	AssertEquals(t, response.Method, "POST")
-	AssertEquals(t, response.Data, "foobar")
+	AssertEquals(t, headers["User-Agent"], "SDKgen")
+	AssertEquals(t, *response.Method, "POST")
+	AssertEquals(t, *response.Data, "foobar")
 }
 
 func TestClientForm(t *testing.T) {
@@ -113,8 +113,8 @@ func TestClientForm(t *testing.T) {
 
 	AssertEquals(t, headers["Authorization"], "Bearer my_token")
 	AssertEquals(t, headers["Accept"], "application/json")
-	AssertEquals(t, headers["User-Agent"], "SDKgen/0.1.0")
-	AssertEquals(t, response.Method, "POST")
+	AssertEquals(t, headers["User-Agent"], "SDKgen")
+	AssertEquals(t, *response.Method, "POST")
 	AssertEquals(t, form["foo"], "bar")
 }
 
@@ -130,9 +130,9 @@ func TestClientJson(t *testing.T) {
 
 	AssertEquals(t, headers["Authorization"], "Bearer my_token")
 	AssertEquals(t, headers["Accept"], "application/json")
-	AssertEquals(t, headers["User-Agent"], "SDKgen/0.1.0")
-	AssertEquals(t, response.Method, "POST")
-	AssertEquals(t, json.String, "bar")
+	AssertEquals(t, headers["User-Agent"], "SDKgen")
+	AssertEquals(t, *response.Method, "POST")
+	AssertEquals(t, *json.String, "bar")
 }
 
 func TestClientMultipart(t *testing.T) {
@@ -148,8 +148,8 @@ func TestClientMultipart(t *testing.T) {
 
 	AssertEquals(t, headers["Authorization"], "Bearer my_token")
 	AssertEquals(t, headers["Accept"], "application/json")
-	AssertEquals(t, headers["User-Agent"], "SDKgen/0.1.0")
-	AssertEquals(t, response.Method, "POST")
+	AssertEquals(t, headers["User-Agent"], "SDKgen")
+	AssertEquals(t, *response.Method, "POST")
 	AssertEquals(t, files["foo"], "foobar")
 }
 
@@ -162,9 +162,9 @@ func TestClientText(t *testing.T) {
 
 	AssertEquals(t, headers["Authorization"], "Bearer my_token")
 	AssertEquals(t, headers["Accept"], "application/json")
-	AssertEquals(t, headers["User-Agent"], "SDKgen/0.1.0")
-	AssertEquals(t, response.Method, "POST")
-	AssertEquals(t, response.Data, "foobar")
+	AssertEquals(t, headers["User-Agent"], "SDKgen")
+	AssertEquals(t, *response.Method, "POST")
+	AssertEquals(t, *response.Data, "foobar")
 }
 
 func TestClientXml(t *testing.T) {
@@ -176,9 +176,9 @@ func TestClientXml(t *testing.T) {
 
 	AssertEquals(t, headers["Authorization"], "Bearer my_token")
 	AssertEquals(t, headers["Accept"], "application/json")
-	AssertEquals(t, headers["User-Agent"], "SDKgen/0.1.0")
-	AssertEquals(t, response.Method, "POST")
-	AssertEquals(t, response.Data, "<foo>bar</foo>")
+	AssertEquals(t, headers["User-Agent"], "SDKgen")
+	AssertEquals(t, *response.Method, "POST")
+	AssertEquals(t, *response.Data, "<foo>bar</foo>")
 }
 
 func AssertEquals(t *testing.T, got string, want string) {
@@ -197,13 +197,13 @@ func AssertJson(t *testing.T, model *generated.TestRequest, want string) {
 
 func NewPayload() generated.TestRequest {
 	var objectFoo = generated.TestObject{
-		Id:   1,
-		Name: "foo",
+		Id:   pointer(1),
+		Name: pointer("foo"),
 	}
 
 	var objectBar = generated.TestObject{
-		Id:   2,
-		Name: "bar",
+		Id:   pointer(2),
+		Name: pointer("bar"),
 	}
 
 	var arrayScalar = []string{"foo", "bar"}
@@ -218,17 +218,21 @@ func NewPayload() generated.TestRequest {
 	mapObject["bar"] = objectBar
 
 	return generated.TestRequest{
-		Int:            1337,
-		Float:          13.37,
-		String:         "foobar",
-		Bool:           true,
-		DateString:     "2024-09-22",
-		DateTimeString: "2024-09-22T10:09:00",
-		TimeString:     "10:09:00",
+		Int:            pointer(1337),
+		Float:          pointer(13.37),
+		String:         pointer("foobar"),
+		Bool:           pointer(true),
+		DateString:     pointer("2024-09-22"),
+		DateTimeString: pointer("2024-09-22T10:09:00"),
+		TimeString:     pointer("10:09:00"),
 		ArrayScalar:    arrayScalar,
 		ArrayObject:    arrayObject,
 		MapScalar:      &mapScalar,
 		MapObject:      &mapObject,
 		Object:         &objectFoo,
 	}
+}
+
+func pointer[T any](value T) *T {
+	return &value
 }

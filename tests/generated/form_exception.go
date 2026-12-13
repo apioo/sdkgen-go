@@ -4,21 +4,21 @@
 package generated
 
 import (
-	"encoding/json"
-	"fmt"
-	"net/url"
+    "encoding/json"
+    "fmt"
+    "net/url"
 )
 
 type FormException struct {
-	Payload  url.Values
-	Previous error
+    Payload url.Values
+    Previous error
 }
 
 func (e *FormException) Error() string {
-	raw, err := json.Marshal(e.Payload)
-	if err != nil {
-		return "could not marshal provided JSON data"
-	}
+    raw, err := json.Marshal(e.Payload)
+    if err != nil {
+        return "could not marshal provided JSON data"
+    }
 
-	return fmt.Sprintf("The server returned an error: %s", raw)
+    return fmt.Sprintf("The server returned an error: %s", raw)
 }

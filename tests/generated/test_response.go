@@ -4,11 +4,11 @@
 package generated
 
 type TestResponse struct {
-	Args    *TestMapScalar `json:"args"`
-	Data    string         `json:"data"`
-	Files   *TestMapScalar `json:"files"`
-	Form    *TestMapScalar `json:"form"`
-	Headers *TestMapScalar `json:"headers"`
-	Json    *TestRequest   `json:"json"`
-	Method  string         `json:"method"`
+    Args *TestMapScalar `json:"args,omitempty"`
+    Data *string `json:"data,omitempty"`
+    Files *TestMapScalar `json:"files,omitempty"`
+    Form *TestMapScalar `json:"form,omitempty"`
+    Headers *TestMapScalar `json:"headers,omitempty"`
+    Json *TestRequest `json:"json,omitempty"`
+    Method *string `json:"method,omitempty"`
 }

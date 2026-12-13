@@ -4,20 +4,20 @@
 package generated
 
 import (
-	"encoding/json"
-	"fmt"
+    "encoding/json"
+    "fmt"
 )
 
 type BinaryException struct {
-	Payload  []byte
-	Previous error
+    Payload []byte
+    Previous error
 }
 
 func (e *BinaryException) Error() string {
-	raw, err := json.Marshal(e.Payload)
-	if err != nil {
-		return "could not marshal provided JSON data"
-	}
+    raw, err := json.Marshal(e.Payload)
+    if err != nil {
+        return "could not marshal provided JSON data"
+    }
 
-	return fmt.Sprintf("The server returned an error: %s", raw)
+    return fmt.Sprintf("The server returned an error: %s", raw)
 }
