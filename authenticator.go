@@ -4,6 +4,7 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io/ioutil"
 	"net/http"
 	"net/url"
@@ -48,7 +49,13 @@ type ApiKeyAuthenticator struct {
 }
 
 func (authenticator *ApiKeyAuthenticator) Intercept(req *http.Request) (*http.Request, error) {
-	req.Header.Add(authenticator.Credentials.Name, authenticator.Credentials.Token)
+	if authenticator.Credentials.In == "query" {
+		query := req.URL.Query()
+		query.Set(authenticator.Credentials.Name, authenticator.Credentials.Token)
+		req.URL.RawQuery = query.Encode()
+	} else {
+		req.Header.Add(authenticator.Credentials.Name, authenticator.Credentials.Token)
+	}
 
 	return req, nil
 }
@@ -59,9 +66,11 @@ type OAuth2Authenticator struct {
 
 func (authenticator *OAuth2Authenticator) Intercept(req *http.Request) (*http.Request, error) {
 	accessToken, err := authenticator.GetAccessToken(true, 60*10)
-	if err == nil {
-		req.Header.Add("Authorization", "Bearer "+accessToken)
+	if err != nil {
+		return nil, err
 	}
+
+	req.Header.Add("Authorization", "Bearer "+accessToken)
 
 	return req, nil
 }
@@ -72,20 +81,23 @@ func (authenticator *OAuth2Authenticator) BuildRedirectUrl(redirectUrl string, s
 		return "", errors.New("could not parse authorization url")
 	}
 
-	authUrl.Query().Add("response_type", "code")
-	authUrl.Query().Add("client_id", authenticator.Credentials.ClientId)
+	query := authUrl.Query()
+	query.Set("response_type", "code")
+	query.Set("client_id", authenticator.Credentials.ClientId)
 
 	if redirectUrl != "" {
-		authUrl.Query().Add("redirect_uri", redirectUrl)
+		query.Set("redirect_uri", redirectUrl)
 	}
 
 	if len(scopes) > 0 {
-		authUrl.Query().Add("scopes", strings.Join(scopes, ","))
+		query.Set("scope", strings.Join(scopes, " "))
 	}
 
 	if state != "" {
-		authUrl.Query().Add("state", state)
+		query.Set("state", state)
 	}
+
+	authUrl.RawQuery = query.Encode()
 
 	return authUrl.String(), nil
 }
@@ -129,7 +141,7 @@ func (authenticator *OAuth2Authenticator) FetchAccessTokenByClientCredentials() 
 	data.Set("grant_type", "client_credentials")
 
 	if len(authenticator.Credentials.Scopes) > 0 {
-		data.Set("scope", strings.Join(authenticator.Credentials.Scopes, ","))
+		data.Set("scope", strings.Join(authenticator.Credentials.Scopes, " "))
 	}
 
 	req, err := http.NewRequest("POST", authenticator.Credentials.TokenUrl, strings.NewReader(data.Encode()))
@@ -171,41 +183,51 @@ func (authenticator *OAuth2Authenticator) FetchAccessTokenByRefresh(refreshToken
 		return AccessToken{}, errors.New("could not send obtain access token by code")
 	}
 
-	return authenticator.ParseTokenResponse(resp)
+	token, err := authenticator.ParseTokenResponse(resp)
+	if err != nil || token.RefreshToken != "" {
+		return token, err
+	}
+
+	token.RefreshToken = refreshToken
+
+	return token, authenticator.Credentials.TokenStore.Persist(token)
 }
 
 func (authenticator *OAuth2Authenticator) GetAccessToken(automaticRefresh bool, expireThreshold int64) (string, error) {
 	timestamp := time.Now().Unix()
 
 	accessToken, err := authenticator.Credentials.TokenStore.Get()
-	if err == nil || accessToken.GetExpiresInTimestamp() < timestamp {
-		accessToken, err = authenticator.FetchAccessTokenByClientCredentials()
-	}
-
-	if err != nil {
-		return "", errors.New("found no access Token, please obtain an access Token before making a request")
-	}
-
-	if accessToken.GetExpiresInTimestamp() > (timestamp + expireThreshold) {
-		return accessToken.AccessToken, nil
-	}
-
-	if automaticRefresh && accessToken.RefreshToken != "" {
-		accessToken, err = authenticator.FetchAccessTokenByRefresh(accessToken.RefreshToken)
-		if err != nil {
-			return "", errors.New("could not refresh access token")
+	if err == nil && accessToken.AccessToken != "" {
+		// a token without expiration is valid until the server rejects it
+		if accessToken.ExpiresIn == 0 || accessToken.GetExpiresInTimestamp() > (timestamp+expireThreshold) {
+			return accessToken.AccessToken, nil
 		}
+
+		if automaticRefresh && accessToken.RefreshToken != "" {
+			accessToken, err = authenticator.FetchAccessTokenByRefresh(accessToken.RefreshToken)
+			if err != nil {
+				return "", fmt.Errorf("could not refresh access token: %w", err)
+			}
+
+			return accessToken.AccessToken, nil
+		}
+	}
+
+	accessToken, err = authenticator.FetchAccessTokenByClientCredentials()
+	if err != nil {
+		return "", fmt.Errorf("could not obtain access token: %w", err)
 	}
 
 	return accessToken.AccessToken, nil
 }
 
 func (authenticator *OAuth2Authenticator) ParseTokenResponse(resp *http.Response) (AccessToken, error) {
+	defer resp.Body.Close()
+
 	if resp.StatusCode != 200 {
 		return AccessToken{}, errors.New("could not obtain access Token, received a non successful status code: " + resp.Status)
 	}
 
-	defer resp.Body.Close()
 	respBody, err := ioutil.ReadAll(resp.Body)
 	if err != nil {
 		return AccessToken{}, errors.New("could not read response body")
@@ -219,6 +241,11 @@ func (authenticator *OAuth2Authenticator) ParseTokenResponse(resp *http.Response
 
 	if token.AccessToken == "" {
 		return AccessToken{}, errors.New("could not obtain access Token")
+	}
+
+	// persist an absolute timestamp, otherwise the token would never expire
+	if token.ExpiresIn != 0 {
+		token.ExpiresIn = token.GetExpiresInTimestamp()
 	}
 
 	err = authenticator.Credentials.TokenStore.Persist(token)
