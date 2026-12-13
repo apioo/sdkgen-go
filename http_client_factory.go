@@ -25,6 +25,8 @@ type DefaultTransport struct {
 }
 
 func (transport *DefaultTransport) RoundTrip(req *http.Request) (*http.Response, error) {
+	req = req.Clone(req.Context())
+
 	if transport.Version != "" {
 		req.Header.Add("User-Agent", "SDKgen/"+transport.Version)
 	} else {
