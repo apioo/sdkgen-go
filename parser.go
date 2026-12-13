@@ -91,7 +91,7 @@ func (parser *Parser) SubstituteParameters(path string, parameters map[string]in
 
 		value, ok := parameters[name]
 		if ok {
-			part = ToString(value)
+			part = url.PathEscape(ToString(value))
 		}
 
 		result = append(result, part)
