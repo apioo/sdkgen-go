@@ -19,9 +19,7 @@ func NewClient(baseUrl string, credentials CredentialsInterface) (*ClientAbstrac
 	return &ClientAbstract{
 		Authenticator: authenticator,
 		HttpClient:    HttpClientFactory(authenticator),
-		Parser: &Parser{
-			BaseUrl: baseUrl,
-		},
+		Parser:        NewParser(baseUrl),
 	}, nil
 }
 
@@ -34,8 +32,6 @@ func NewClientWithVersion(baseUrl string, credentials CredentialsInterface, vers
 	return &ClientAbstract{
 		Authenticator: authenticator,
 		HttpClient:    HttpClientFactoryWithVersion(authenticator, version),
-		Parser: &Parser{
-			BaseUrl: baseUrl,
-		},
+		Parser:        NewParser(baseUrl),
 	}, nil
 }
