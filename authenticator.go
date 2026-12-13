@@ -89,6 +89,10 @@ func (authenticator *OAuth2Authenticator) BuildRedirectUrl(redirectUrl string, s
 		query.Set("redirect_uri", redirectUrl)
 	}
 
+	if len(scopes) == 0 {
+		scopes = authenticator.Credentials.Scopes
+	}
+
 	if len(scopes) > 0 {
 		query.Set("scope", strings.Join(scopes, " "))
 	}
@@ -116,14 +120,14 @@ func (authenticator *OAuth2Authenticator) FetchAccessTokenByCode(code string) (A
 
 	req, err := http.NewRequest("POST", authenticator.Credentials.TokenUrl, strings.NewReader(data.Encode()))
 	if err != nil {
-		return AccessToken{}, errors.New("could create request to obtain access token by code")
+		return AccessToken{}, &AccessTokenRequestError{Message: "could not create access token request", Err: err}
 	}
 
 	req.Header.Add("Content-Type", "application/x-www-form-urlencoded")
 
 	resp, err := httpClient.Do(req)
 	if err != nil {
-		return AccessToken{}, errors.New("could not send obtain access token by code")
+		return AccessToken{}, &AccessTokenRequestError{Message: "could not request access token", Err: err}
 	}
 
 	return authenticator.ParseTokenResponse(resp)
@@ -146,14 +150,14 @@ func (authenticator *OAuth2Authenticator) FetchAccessTokenByClientCredentials() 
 
 	req, err := http.NewRequest("POST", authenticator.Credentials.TokenUrl, strings.NewReader(data.Encode()))
 	if err != nil {
-		return AccessToken{}, errors.New("could create request to obtain access token by code")
+		return AccessToken{}, &AccessTokenRequestError{Message: "could not create access token request", Err: err}
 	}
 
 	req.Header.Add("Content-Type", "application/x-www-form-urlencoded")
 
 	resp, err := httpClient.Do(req)
 	if err != nil {
-		return AccessToken{}, errors.New("could not send obtain access token by code")
+		return AccessToken{}, &AccessTokenRequestError{Message: "could not request access token", Err: err}
 	}
 
 	return authenticator.ParseTokenResponse(resp)
@@ -173,14 +177,14 @@ func (authenticator *OAuth2Authenticator) FetchAccessTokenByRefresh(refreshToken
 
 	req, err := http.NewRequest("POST", authenticator.Credentials.TokenUrl, strings.NewReader(data.Encode()))
 	if err != nil {
-		return AccessToken{}, errors.New("could create request to obtain access token by code")
+		return AccessToken{}, &AccessTokenRequestError{Message: "could not create access token request", Err: err}
 	}
 
 	req.Header.Add("Content-Type", "application/x-www-form-urlencoded")
 
 	resp, err := httpClient.Do(req)
 	if err != nil {
-		return AccessToken{}, errors.New("could not send obtain access token by code")
+		return AccessToken{}, &AccessTokenRequestError{Message: "could not request access token", Err: err}
 	}
 
 	token, err := authenticator.ParseTokenResponse(resp)
@@ -225,22 +229,22 @@ func (authenticator *OAuth2Authenticator) ParseTokenResponse(resp *http.Response
 	defer resp.Body.Close()
 
 	if resp.StatusCode != 200 {
-		return AccessToken{}, errors.New("could not obtain access Token, received a non successful status code: " + resp.Status)
+		return AccessToken{}, &InvalidAccessTokenError{Message: "could not obtain access token, received a non successful status code: " + resp.Status, StatusCode: resp.StatusCode}
 	}
 
 	respBody, err := ioutil.ReadAll(resp.Body)
 	if err != nil {
-		return AccessToken{}, errors.New("could not read response body")
+		return AccessToken{}, &AccessTokenRequestError{Message: "could not read access token response", Err: err}
 	}
 
 	var token AccessToken
 	err = json.Unmarshal(respBody, &token)
 	if err != nil {
-		return AccessToken{}, errors.New("could not unmarshal access Token")
+		return AccessToken{}, &InvalidAccessTokenError{Message: "could not parse access token response: " + err.Error(), StatusCode: resp.StatusCode}
 	}
 
 	if token.AccessToken == "" {
-		return AccessToken{}, errors.New("could not obtain access Token")
+		return AccessToken{}, &InvalidAccessTokenError{Message: "the token response contains no access token", StatusCode: resp.StatusCode}
 	}
 
 	// persist an absolute timestamp, otherwise the token would never expire
