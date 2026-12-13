@@ -32,7 +32,9 @@ func (transport *DefaultTransport) RoundTrip(req *http.Request) (*http.Response,
 	} else {
 		req.Header.Add("User-Agent", "SDKgen")
 	}
-	req.Header.Add("Accept", "application/json")
+	if req.Header.Get("Accept") == "" {
+		req.Header.Set("Accept", "application/json")
+	}
 
 	req, err := transport.Authenticator.Intercept(req)
 	if err != nil {
