@@ -1,8 +1,8 @@
 package sdkgen
 
 import (
+	"bytes"
 	"encoding/json"
-	"fmt"
 	"net/url"
 	"reflect"
 	"strconv"
@@ -33,14 +33,19 @@ func (parser *Parser) Query(parameters map[string]interface{}) url.Values {
 func (parser *Parser) QueryWithStruct(parameters map[string]interface{}, structNames []string) url.Values {
 	var result = url.Values{}
 	for name, value := range parameters {
-		if value == "" {
+		value = dereference(value)
+		// an empty string is skipped, this is the way to omit an optional query argument
+		if value == nil || value == "" {
 			continue
 		}
 
 		if parser.Contains(structNames, name) {
 			var properties map[string]interface{}
 			data, _ := json.Marshal(value)
-			json.Unmarshal(data, &properties)
+			// keep numbers as they are, otherwise large values are formatted in scientific notation
+			decoder := json.NewDecoder(bytes.NewReader(data))
+			decoder.UseNumber()
+			decoder.Decode(&properties)
 
 			var values = parser.QueryWithStruct(properties, []string{})
 			for nestedName, nestedValue := range values {
@@ -101,14 +106,32 @@ func (parser *Parser) SubstituteParameters(path string, parameters map[string]in
 }
 
 func ToString(value interface{}) string {
+	value = dereference(value)
 	if value == nil {
 		return ""
+	}
+
+	if number, ok := value.(json.Number); ok {
+		return number.String()
+	}
+
+	var reflected = reflect.ValueOf(value)
+	switch reflected.Kind() {
+	case reflect.Slice, reflect.Array:
+		var entries []string
+		for i := 0; i < reflected.Len(); i++ {
+			entries = append(entries, ToString(reflected.Index(i).Interface()))
+		}
+
+		return strings.Join(entries, ",")
+	case reflect.Uint, reflect.Uint8, reflect.Uint16, reflect.Uint32, reflect.Uint64:
+		return strconv.FormatUint(reflected.Uint(), 10)
 	}
 
 	if reflect.TypeOf(value).Name() == "string" {
 		return value.(string)
 	} else if reflect.TypeOf(value).Name() == "float32" || reflect.TypeOf(value).Name() == "float64" {
-		return fmt.Sprintf("%g", value)
+		return strconv.FormatFloat(reflected.Float(), 'f', -1, reflected.Type().Bits())
 	} else if reflect.TypeOf(value).Name() == "int" {
 		return strconv.FormatInt(int64(value.(int)), 10)
 	} else if reflect.TypeOf(value).Name() == "int8" {
@@ -137,6 +160,24 @@ func ToString(value interface{}) string {
 	} else {
 		return ""
 	}
+}
+
+// dereference returns the value behind a pointer, nil in case there is no value
+func dereference(value interface{}) interface{} {
+	var reflected = reflect.ValueOf(value)
+	for reflected.Kind() == reflect.Ptr {
+		if reflected.IsNil() {
+			return nil
+		}
+
+		reflected = reflected.Elem()
+	}
+
+	if !reflected.IsValid() || ((reflected.Kind() == reflect.Slice || reflected.Kind() == reflect.Map) && reflected.IsNil()) {
+		return nil
+	}
+
+	return reflected.Interface()
 }
 
 func NewParser(baseUrl string) *Parser {
